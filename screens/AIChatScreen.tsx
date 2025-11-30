@@ -59,10 +59,10 @@ const SIPAnalysis: React.FC = () => {
 
     return (
         <div className="space-y-4 text-sm animate-fade-in">
-            <p className="leading-relaxed">Absolutely! A Systematic Investment Plan (SIP) is a fantastic way to build wealth over time. Here's a projection for a <span className="font-bold text-white">₹{sipAmount.toLocaleString('en-IN')}</span> SIP over {period} years at an expected 12% annual return:</p>
+            <p className="leading-relaxed">A Systematic Investment Plan (SIP) helps build wealth. Here's a projection for a <span className="font-bold text-white">₹{sipAmount.toLocaleString('en-IN')}</span> SIP over {period} years at 12%:</p>
             
             <div className="text-center bg-black/30 border border-white/5 p-5 rounded-2xl shadow-lg">
-                <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">Projected Maturity Value</p>
+                <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">Projected Maturity</p>
                 <p className="text-4xl font-bold text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.4)]">
                     <CountUp end={futureValue} prefix="₹" />
                 </p>
@@ -163,7 +163,7 @@ const ChatInput: React.FC<{ onSend: (text: string) => void; isSending: boolean; 
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask anything..."
+                placeholder="Ask smart assistant..."
                 className="flex-1 bg-transparent border-none text-gray-200 placeholder:text-gray-500 focus:ring-0 resize-none max-h-32 py-3 min-h-[44px] text-sm"
                 rows={1}
                 disabled={isSending}
@@ -183,11 +183,10 @@ const ChatInput: React.FC<{ onSend: (text: string) => void; isSending: boolean; 
     );
 };
 
-// Define props to include navigation support if passed from parent (though strictly from context here for actions)
 const AIChatScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const { addSavingsGoal, addTransaction, addInvestment } = useContext(FinancialContext);
     const [messages, setMessages] = useState<ChatMessage[]>([
-        { id: '1', role: 'model', content: "Hello! I'm your AI Mentor. Ask me to create a savings goal, track an expense, or explain any financial concept." }
+        { id: '1', role: 'model', content: "Hello! I'm your Smart Assistant. I can help you create savings goals, track expenses, or explain concepts. I run 100% offline on your device!" }
     ]);
     const [isSending, setIsSending] = useState(false);
 
@@ -215,7 +214,6 @@ const AIChatScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     case 'ADD_INVESTMENT':
                         addInvestment(action.data);
                         break;
-                    // Navigate is handled by the response text guiding user or could be implemented if we had access to navigation prop here
                 }
             }
 
@@ -247,9 +245,9 @@ const AIChatScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <header className="sticky top-0 z-20 p-4 pt-6 flex items-center bg-[#0D1117]/80 backdrop-blur-md border-b border-white/5">
                 <button onClick={onBack} className="p-2.5 -ml-2 text-gray-300 rounded-full hover:bg-white/10 transition-colors"><ChevronLeftIcon /></button>
                 <div className="text-center flex-1">
-                    <h1 className="text-lg font-bold text-gray-100 tracking-wide">AI Mentor</h1>
+                    <h1 className="text-lg font-bold text-gray-100 tracking-wide">Smart Assistant</h1>
                     <p className="text-[10px] font-medium text-green-400 uppercase tracking-widest flex items-center justify-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Online
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Offline & Secure
                     </p>
                 </div>
                 <div className="w-8"></div>

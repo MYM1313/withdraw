@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect, FC } from 'react';
 import { ChevronLeftIcon } from '../components/icons/ChevronLeftIcon';
 import { InfoIcon } from '../components/icons/InfoIcon';
@@ -88,7 +89,7 @@ const AIHealthSummary: FC = () => {
             </div>
             <div className="flex items-center space-x-4 pt-4">
                 <button className="flex items-center space-x-2 text-sm font-semibold text-sky-300 bg-black/30 px-4 py-2 rounded-xl hover:bg-white/10 transition-colors"><RefreshIcon className="h-4 w-4" /><span>Refresh Insights</span></button>
-                <button className="flex items-center space-x-2 text-sm font-semibold text-gray-200 bg-sky-600/50 px-4 py-2 rounded-xl hover:bg-sky-600 transition-colors"><ChatIcon /><span>Discuss with AI</span></button>
+                <button className="flex items-center space-x-2 text-sm font-semibold text-gray-200 bg-sky-600/50 px-4 py-2 rounded-xl hover:bg-sky-600 transition-colors"><ChatIcon /><span>Discuss with Assistant</span></button>
             </div>
         </GlassmorphicPanel>
     );
@@ -160,7 +161,7 @@ const ChartsPanel: FC = () => {
                     <div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={incomeExpenseData}><defs><linearGradient id="cI" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#00BFFF" stopOpacity={0.4}/><stop offset="95%" stopColor="#00BFFF" stopOpacity={0}/></linearGradient><linearGradient id="cE" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#7C3AED" stopOpacity={0.4}/><stop offset="95%" stopColor="#7C3AED" stopOpacity={0}/></linearGradient></defs><XAxis dataKey="name" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false}/><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="income" stroke="#00BFFF" fill="url(#cI)" strokeWidth={2} /><Area type="monotone" dataKey="expenses" stroke="#7C3AED" fill="url(#cE)" strokeWidth={2} /></AreaChart></ResponsiveContainer></div>
                 </div>
                 <div>
-                    <h3 className="text-md font-semibold text-gray-300 mb-2">AI-Projected Net Worth (12 Months)</h3>
+                    <h3 className="text-md font-semibold text-gray-300 mb-2">Projected Net Worth (12 Months)</h3>
                     <div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={projectionData}><defs><linearGradient id="cP" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#34d399" stopOpacity={0.3}/><stop offset="95%" stopColor="#34d399" stopOpacity={0}/></linearGradient></defs><XAxis dataKey="name" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false}/><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="projection" stroke="#34d399" fill="url(#cP)" strokeWidth={3} className="animate-pulse-line" /></AreaChart></ResponsiveContainer></div>
                 </div>
             </div>
@@ -170,7 +171,7 @@ const ChartsPanel: FC = () => {
 
 const AIScenariosPanel: FC = () => (
     <GlassmorphicPanel className="animate-slide-in-bottom" style={{animationDelay: '500ms'}}>
-        <h2 className="text-xl font-bold text-gray-100 mb-4">AI Scenarios & Tools</h2>
+        <h2 className="text-xl font-bold text-gray-100 mb-4">Scenarios & Tools</h2>
         <div className="space-y-3">
             {["What if I increase my SIP by ₹5,000?", "How much interest am I wasting on debt?", "Forecast my retirement date."].map(q => (
                 <button key={q} className="w-full flex justify-between items-center bg-black/20 p-4 rounded-2xl text-left hover:bg-white/10 active:scale-95 transition-all">
@@ -188,7 +189,7 @@ const AIAnalysisScreen: FC<{ onBack: () => void }> = ({ onBack }) => {
         <div className="h-full flex flex-col bg-[#0D1117] text-gray-200">
             <header className="sticky top-0 z-20 flex items-center p-4 bg-[#0D1117]/80 backdrop-blur-sm">
                 <button onClick={onBack} className="p-2 -ml-2 text-gray-300 rounded-full hover:bg-white/10"><ChevronLeftIcon /></button>
-                <div className="text-center flex-1"><h1 className="text-xl font-bold text-gray-100">AI Wealth Analyst</h1></div>
+                <div className="text-center flex-1"><h1 className="text-xl font-bold text-gray-100">Wealth Analyst</h1></div>
                 <div className="flex items-center space-x-2">
                     <button className="p-2 text-gray-400 hover:text-white rounded-full"><InfoIcon /></button>
                     <button className="p-2 text-gray-400 hover:text-white rounded-full"><SettingsIcon /></button>
