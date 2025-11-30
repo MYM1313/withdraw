@@ -1,6 +1,4 @@
-
 import React, { useState, useMemo, createContext, FC, ReactNode, useEffect, useRef, useContext, useCallback } from 'react';
-// FIX: Added 'InvestmentCategory' to the import from './types' to resolve the 'Cannot find name' error.
 import { Tab, Transaction, DetailedSavingsGoal, Investment, InsurancePolicy, Debt, SuperCategory, TransactionType, DebtPlan, FinancialContextType, InvestmentGoal, Notification, AppSettings, User, LinkedAccount, LoginActivity, Asset, Liability, Strategy, RoadmapItem, DebtPaymentDetail, OnboardingData, InvestmentOnboardingData, InsuranceOnboardingData, RecurringFrequency, InvestmentCategory } from './types';
 import TopNav from './components/layout/TopNav';
 import BottomNav from './components/layout/BottomNav';
@@ -32,7 +30,6 @@ import PremiumIntroAnimation from './components/onboarding/PremiumIntroAnimation
 
 
 // --- FINANCIAL CONTEXT ---
-// New initial settings state
 const initialAppSettings: AppSettings = {
     notifications: {
         pushEnabled: true,
@@ -181,7 +178,7 @@ const AppContent: React.FC = () => {
     // Theme
     if (appSettings.appearance.theme === 'Light') {
         root.classList.add('light');
-    } else { // Dark or Auto defaults to dark for now
+    } else {
         root.classList.remove('light');
     }
     
@@ -206,12 +203,12 @@ const AppContent: React.FC = () => {
     if (topLevelTabs.includes(currentView.view as Tab)) {
         return currentView.view as Tab;
     }
-    if(currentView.view === 'Profile') return 'Home'; // No profile tab now, so fallback to home visually
+    if(currentView.view === 'Profile') return 'Home'; 
     const profileSubViews = ['debt', 'insurance', 'netWorth', 'tools', 'learning', 'bookExpert', 'transactions', 'aiAnalysis', 'notifications', 'settings', 'editProfile', 'linkedAccounts', 'security', 'language', 'terms', 'support', 'feedback', 'community', 'faq'];
     if (profileSubViews.includes(currentView.view)) {
-         return 'Home'; // No profile tab now
+         return 'Home';
     }
-    return 'Home'; // Fallback
+    return 'Home'; 
   }, [currentView.view]);
 
   const renderContent = () => {
@@ -281,7 +278,7 @@ const AppContent: React.FC = () => {
 
 
   return (
-    <div className="h-screen w-full bg-[#0D1117] font-sans relative flex flex-col overflow-hidden">
+    <div className="h-full w-full bg-[#0D1117] font-sans relative flex flex-col overflow-hidden">
         {!isProfileScreen && <TopNav setActiveTab={handleNavigation} />}
         <main ref={mainRef} className={`flex-1 overflow-y-auto no-scrollbar ${!isProfileScreen ? 'pb-24' : ''}`}>
           {renderContent()}
@@ -309,8 +306,6 @@ interface StoredData {
     linkedAccounts: LinkedAccount[];
     loginActivity: LoginActivity[];
     lastUpdated: number;
-    
-    // New onboarding persistent state
     investmentOnboardingData?: InvestmentOnboardingData;
     insuranceOnboardingData?: InsuranceOnboardingData;
 }
@@ -370,7 +365,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
     const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>(restoredData?.linkedAccounts || DUMMY_LINKED_ACCOUNTS);
     const [loginActivity, setLoginActivity] = useState<LoginActivity[]>(restoredData?.loginActivity || DUMMY_LOGIN_ACTIVITY);
 
-    // New specialized onboarding states
     const [investmentOnboardingData, setInvestmentOnboardingData] = useState<InvestmentOnboardingData>(restoredData?.investmentOnboardingData || {
         hasInvestedBefore: null, assets: [], riskAppetite: null, investmentConfidence: null, investmentFrequency: null
     });
@@ -380,9 +374,8 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
 
     const initialized = useRef(false);
 
-    // --- AUTO-SAVE EFFECT ---
     useEffect(() => {
-        if (!initialized.current) return; // Don't save on initial render, only updates
+        if (!initialized.current) return;
 
         const dataToSave: StoredData = {
             transactions,
@@ -467,22 +460,18 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
         setAssets(prev => [...prev, { ...asset, id: Date.now().toString() }]); 
     }, []);
 
-    // --- ONBOARDING DATA POPULATION ---
     useEffect(() => {
-        // Only populate from onboarding if we are NOT restoring data and haven't initialized yet
         if (initialized.current || restoredData || !onboardingResult) {
-            initialized.current = true; // Mark initialized even if we restored, to enable auto-save
+            initialized.current = true;
             return;
         }
 
         const { data: onboardingData } = onboardingResult;
 
-        // Set Currency
         if (onboardingData.currency) {
             setAppSettings(prev => ({ ...prev, system: { ...prev.system, currency: onboardingData.currency! } }));
         }
 
-        // Add initial income transaction
         if (onboardingData.monthlyIncome > 0) {
             addTransaction({
                 merchant: 'Monthly Income',
@@ -495,12 +484,11 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
             });
         }
         
-        // Add recurring monthly expense estimate
         if (onboardingData.monthlyExpense > 0) {
             addTransaction({
                 merchant: 'Monthly Expenses (Estimated)',
                 amount: onboardingData.monthlyExpense,
-                category: 'Other', // Generic category since specific breakdown isn't available
+                category: 'Other',
                 date: new Date().toISOString(),
                 isRecurring: true,
                 transactionType: 'expense',
@@ -508,7 +496,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
             });
         }
         
-        // Populate debts
         if (onboardingData.hasDebts === 'Yes' && onboardingData.debts) {
             onboardingData.debts.forEach(d => {
                 if(d.outstandingAmount > 0) {
@@ -517,7 +504,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
             });
         }
         
-        // Populate investments
         if (onboardingData.invests === 'Yes' && onboardingData.totalInvestmentAmount > 0) {
              const category = (onboardingData.investmentAssets && onboardingData.investmentAssets.length > 0)
                 ? onboardingData.investmentAssets[0] as InvestmentCategory
@@ -532,9 +518,7 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
             });
         }
 
-        // Populate Emergency Fund
         if (onboardingData.hasEmergencyFund === 'Yes' && onboardingData.emergencyFundAmount && onboardingData.emergencyFundAmount > 0) {
-            // Add as Savings Goal
             addSavingsGoal({
                 name: 'Emergency Fund',
                 target: (onboardingData.monthlyExpense || 0) * 6 || onboardingData.emergencyFundAmount * 2,
@@ -546,7 +530,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
                 growthRate: onboardingData.emergencyFundGrowthRate || 4
             });
             
-            // Add as Asset for Net Worth
             addAsset({
                 name: 'Emergency Fund',
                 value: onboardingData.emergencyFundAmount,
@@ -556,7 +539,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
             });
         }
 
-        // Populate insurance
         if(onboardingData.hasInsurance === 'Yes' && onboardingData.insurancePolicies) {
             onboardingData.insurancePolicies.forEach(p => {
                 if (p.coverage > 0) {
@@ -623,7 +605,7 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
         addInvestment({
             name: `Contribution to ${goal.name}`,
             value: amount,
-            category: goal.assetType as InvestmentCategory, // Assuming assetType matches category
+            category: goal.assetType as InvestmentCategory,
             goalId: goal.id,
             change: 0,
             changeType: 'increase',
@@ -641,7 +623,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
         });
     };
 
-    // New context functions
     const addNotification = (notification: Omit<Notification, 'id' | 'timestamp' | 'isRead'>) => {
         const newNotif = { ...notification, id: Date.now().toString(), timestamp: new Date().toISOString(), isRead: false };
         setNotifications(prev => [newNotif, ...prev]);
@@ -671,15 +652,13 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
     };
 
     const completeInsuranceOnboarding = () => {
-        // Logic to generate recommendations or add policies can go here
-        // For now, we assume policies are added during the flow directly to context or here
         insuranceOnboardingData.existingPolicies.forEach(p => {
              addInsurancePolicy({
                 type: p.type as any,
                 provider: p.provider,
                 coverage: p.coverage,
                 premium: p.premium,
-                premiumFrequency: 'Annually', // Default
+                premiumFrequency: 'Annually',
                 premiumDueDate: p.renewalDate,
                 expiryDate: p.renewalDate,
             });
@@ -694,7 +673,6 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
         });
     };
 
-    // Currency Symbol
     const currencySymbol = CURRENCY_SYMBOLS[appSettings.system.currency] || '₹';
 
     const value: FinancialContextType = {
@@ -709,18 +687,14 @@ const AppContainer: FC<{ onboardingResult: OnboardingResult | null, restoredData
         debtPlan, setDebtPlan,
         investmentGoals, addInvestmentGoal, updateInvestmentGoal, deleteInvestmentGoal,
         addFundsToInvestmentGoal,
-        // Notification System
         notifications, addNotification, markNotificationAsRead, clearAllNotifications, deleteNotification, toggleNotificationReadStatus,
         appSettings, setAppSettings, resetAppSettings,
-        // User Profile & Accounts
         user, updateUser,
         linkedAccounts, removeLinkedAccount,
         loginActivity, logout: onLogout,
-        // Net Worth
         assets, addAsset, deleteAsset,
         liabilities, addLiability, deleteLiability,
         
-        // Onboarding Context Data
         investmentOnboardingData, setInvestmentOnboardingData, completeInvestingOnboarding,
         insuranceOnboardingData, setInsuranceOnboardingData, completeInsuranceOnboarding,
         
@@ -743,16 +717,14 @@ const App: FC = () => {
     const [showSplash, setShowSplash] = useState(false);
     const [showIntro, setShowIntro] = useState(false);
 
-    // Load data from LocalStorage on start
     useEffect(() => {
         try {
             const savedData = localStorage.getItem(STORAGE_KEY);
             if (savedData) {
                 const parsedData = JSON.parse(savedData) as StoredData;
-                // Basic validation to check if it's valid data
                 if (parsedData.user) {
                     setRestoredData(parsedData);
-                    setShowSplash(true); // Show splash for returning users
+                    setShowSplash(true);
                 }
             }
         } catch (error) {
@@ -768,39 +740,34 @@ const App: FC = () => {
         setOnboardingResult(null);
         setShowSplash(false);
         setShowIntro(false);
-        setAppKey(prev => prev + 1); // Re-mount everything
+        setAppKey(prev => prev + 1);
     };
 
     const handleOnboardingComplete = (result: OnboardingResult) => {
         setOnboardingResult(result);
-        setShowIntro(true); // Show intro animation after onboarding
+        setShowIntro(true);
     }
 
     if (isLoading) {
-        return <div className="h-screen w-full bg-[#0D1117] flex items-center justify-center text-gray-400">Loading...</div>;
+        return <div className="h-full w-full bg-[#0D1117] flex items-center justify-center text-gray-400">Loading...</div>;
     }
     
-    // If splash is active, show it
     if (showSplash) {
         return <SplashScreen onFinish={() => setShowSplash(false)} />;
     }
 
-    // Show intro animation after onboarding before entering app
     if (showIntro) {
         return <PremiumIntroAnimation onFinish={() => setShowIntro(false)} />;
     }
     
-    // If we have restored data, jump straight to AppContainer
     if (restoredData) {
          return <AppContainer key={`restored-${appKey}`} onboardingResult={null} restoredData={restoredData} onLogout={handleLogout} />;
     }
 
-    // Otherwise show onboarding
     if (!onboardingResult) {
         return <SimpleOnboardingScreen onComplete={handleOnboardingComplete} />;
     }
     
-    // Once onboarding is done, show AppContainer (which will init and save to LS)
     return <AppContainer key={`fresh-${appKey}`} onboardingResult={onboardingResult} onLogout={handleLogout} />;
 };
 
